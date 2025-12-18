@@ -1,0 +1,18 @@
+{
+  "name": "api-rest-blogs",
+  "version": "1.0.0",
+  "description": "API DE BLOGS",
+  "license": "ISC",
+  "author": "Oskar Jurado",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon ./src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "nodemon": "^3.1.11",
+    "pg-promise": "^12.3.0"
+  }
+}
