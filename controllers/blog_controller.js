@@ -122,18 +122,137 @@ const getreaccion = async (req, res) => {
     res.json(response)
 }
 
+/*
+Consulta publicaciones, y su número de comentarios.
+Campos: Título Publicación, Número de Comentarios.
+*/
+
+const getpublicaciones=async(req,res)=>{
+    try{
+        const response=await db.any(`
+            SELECT 
+                p.pub_id AS Id_Publicacion,
+                p.pub_titulo AS titulo_Publicacion,
+                COUNT(c.com_id) as numero_de_comentarios
+            from publicacion p
+            left join comentario c ON c.pub_id=p.pub_id
+            group by p.pub_id,p.pub_titulo
+            order by p.pub_id;
+            `,
+            []
+        );
+        res.json(response);
+    }
+    catch(error){
+        console.error("Error en ejercicio 7 :", error);
+        res.status(500).json({error:"Error interno del servidor"});
+    }
+}
+/*
+Consulta publicación, comentarios, y el número de likes por comentario.
+Campos: Título Publicación, Comentario, Número de likes.
+Parámetro: Id Publicación
+*/ 
+const getReaccionesPorComentario=async  (req,res)=>{
+    try{
+        const response=await db.any(`
+            SELECT 
+                p.pub_titulo as titulo_publicacion,
+                c.com_descripcion as comentario,
+                count(r.rea_id) as cantidad_reacciones
+            from publicacion p
+            join comentario c on c.pub_id=p.pub_id
+            left join reaccion r on r.com_id=c.com_id
+            group by p.pub_titulo, c.com_descripcion
+            order by p.pub_titulo, c.com_descripcion;
+            `, []
+    );
+        res.json (response);
+    }
+    catch(error){
+        console.error("error en el reacciones por comentario",error);
+        res.status(500).json({error:"error interno del servidor"});
+    }
+}
+
+/*
+Consulta categorías, publicación, comentarios, y el número de likes por comentario.
+Campos: Categoría, Título Publicación, Comentario, Número de likes, número de autores de comentarios.
+*/
+
+const getCatPubComRea=async (req,res)=>{
+
+    try{
+        const response=await db.any(`
+            SELECT 
+                cat.cat_titulo as categoria,
+                p.pub_titulo as titulo_publicacion,
+                c.com_descripcion as comentario,
+                count(r.rea_id) as cantidad_reacciones
+            from categoria cat
+            join publicacion p on p.cat_id=cat.cat_id
+            join comentario c on c.pub_id=p.pub_id
+            join reaccion r on r.com_id=c.com_id
+            group by cat.cat_titulo,p.pub_titulo,c.com_descripcion
+            order by cat.cat_titulo,p.pub_titulo,c.com_descripcion;
+            `, []
+        );
+        res.json(response);
+    }
+    catch(error){
+        console.error("error en categorias publicaciones ",error);
+        res.status(500).json({error:"error interno del servidor"});
+    }
+}
+/*
+Consulta de autores, categorías, número de publicación, y número de sus likes 
+Campos: Nombre autor, Categoría, Número de publicaciones, y número de likes.
+*/
+const getAutorCatPubLik= async (req,res)=>{
+    try{
+        const response=await db.any(`
+            SELECT 
+                a.aut_nombre as nombre_autor,
+                cat.cat_titulo as categoria,
+                count(DISTINCT pub.pub_id) as numero_publicaciones,
+                count(r.rea_id) as numero_likes
+            from autor a
+            join publicacion pub on pub.aut_id=a.aut_id
+            join categoria cat on cat.cat_id=pub.cat_id
+            left join comentario com on com.pub_id=pub.pub_id
+            left join reaccion r on r.com_id=com.com_id
+            group by a.aut_nombre,cat.cat_titulo
+            order by a.aut_nombre,cat.cat_titulo
+            `,[]
+        );
+        res.json(response);
+    }
+    catch(error){
+        console.error("error en autores categorias ",error);
+        res.status(500).json({error:"error interno del servidor"});
+    }
+
+}
+
 module.exports = {
 
     getautor,
     getautoComentario,
+
     getcategoria,
-    getcometario,
     createcomentario,
     upadtecomentario,
     deletecomentario,
-    getpublicacion,
     getPubliComentario,
+
+    getcometario,
+    getpublicacion,
     getPublicacionyId,
-    getreaccion
+
+    getreaccion,
+    getpublicaciones,
+    getReaccionesPorComentario,
+    getCatPubComRea,
+    getAutorCatPubLik
 
 }
